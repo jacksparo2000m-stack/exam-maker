@@ -125,10 +125,12 @@ let stopParsing = false;
       continue;
     }
 
-    // Ignore separators
-    if (/^([-_*=]\s*){3,}$/.test(line)) {
-      continue;
-    }
+    // Close the current question when a separator is found
+if (/^([-_*=]\s*){3,}$/.test(line)) {
+  q = null;
+  lastOption = null;
+  continue;
+}
 
     // Stop reading permanently after an answer key or explanations
 if (/^(answer\s*key|correct\s*answers?|explanations?|مفتاح الإجابة|الإجابات الصحيحة|شرح الإجابات)\s*[:：-]?/i.test(line)) {
