@@ -197,6 +197,11 @@ if (stopParsing) {
     }
   }
 
+    // Detect questions that allow multiple answers
+  for (const x of out) {
+    x.multi = /select all that apply|choose all that apply|select all|choose all|حدد كل ما ينطبق/i.test(x.text);
+  }
+  
   // Automatically create True/False choices when needed
   for (const x of out) {
     if (!x.opts.length) {
@@ -218,7 +223,7 @@ if (stopParsing) {
 }
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-const answered=()=>qs.filter((_,i)=>(ans[i]||'').trim()).length;
+const selectedValues = i => {   const value = ans[i];   if (Array.isArray(value)) return value;   return value ? [value] : []; };  const answered=()=>qs.filter((q,i)=>{   if(q.multi) return selectedValues(i).length>0;   return String(ans[i]||'').trim().length>0; }).length;
 const tick=()=>$('count').textContent=`جاوبت ${answered()} من ${qs.length}`;
 function show(id){for(const s of ['start','exam','result'])$(s).hidden=s!==id;scrollTo(0,0)}
 
@@ -231,8 +236,32 @@ function render(){
       const btns=q.opts.map(o=>{
         const b=el('button','opt');b.type='button';b.dir='auto';
         b.append(el('b','',o.k),el('span','',o.t));
-        b.setAttribute('aria-pressed',ans[i]===o.k);
-        b.onclick=()=>{ans[i]=ans[i]===o.k?'':o.k;btns.forEach((x,j)=>x.setAttribute('aria-pressed',ans[i]===q.opts[j].k));tick();save()};
+                b.setAttribute('aria-pressed',q.multi
+          ? selectedValues(i).includes(o.k)
+          : ans[i]===o.k);
+
+        b.onclick=()=>{
+          if(q.multi){
+            const values=selectedValues(i);
+            ans[i]=values.includes(o.k)
+              ? values.filter(v=>v!==o.k)
+              : [...values,o.k];
+
+            if(!ans[i].length) delete ans[i];
+          }else{
+            ans[i]=ans[i]===o.k?'':o.k;
+          }
+
+          btns.forEach((x,j)=>x.setAttribute(
+            'aria-pressed',
+            q.multi
+              ? selectedValues(i).includes(q.opts[j].k)
+              : ans[i]===q.opts[j].k
+          ));
+
+          tick();
+          save();
+        };
         return b});
       box.append(...btns);
     }else{
@@ -243,11 +272,29 @@ function render(){
   tick();
 }
 
-const short=()=>qs.map((q,i)=>{const a=(ans[i]||'').trim()||'—';return q.num+(q.opts.length?'-':': ')+a}).join('\n');
-const full=()=>qs.map((q,i)=>{
-  const a=(ans[i]||'').trim(),o=q.opts.find(o=>o.k===a);
-  return `${q.num}. ${q.text}\nإجابتي: ${!a?'لم أجب':o?(o.k===o.t?o.t:o.k+') '+o.t):a}`}).join('\n\n');
+const short=()=>qs.map((q,i)=>{
+  const a=q.multi
+    ? selectedValues(i).join(', ') || '—'
+    : (ans[i]||'').trim() || '—';
 
+  return q.num+(q.opts.length?'-':': ')+a;
+}).join('\n');
+const full=()=>qs.map((q,i)=>{
+  const a=(ans[i]||'').trim();
+
+  if(q.multi){
+    const chosen=selectedValues(i).map(k=>{
+      const o=q.opts.find(o=>o.k===k);
+      return o ? o.k+') '+o.t : k;
+    }).join(', ');
+
+    return `${q.num}. ${q.text}\nإجابتي: ${chosen||'لم أجب'}`;
+  }
+
+  const o=q.opts.find(o=>o.k===a);
+
+  return `${q.num}. ${q.text}\nإجابتي: ${!a?'لم أجب':o?(o.k===o.t?o.t:o.k+') '+o.t):a}`;
+}).join('\n\n');
 async function copy(text){
   $('out').value=text;
   try{await navigator.clipboard.writeText(text);$('ok').textContent='اتنسخت ✓'}
