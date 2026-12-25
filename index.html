@@ -165,7 +165,7 @@ if (stopParsing) {
 
       // Extract options written on the same line as the question
       const inlineParts = qm[2].split(
-        /(?=(?:^|\s)\(?\s*(?:[A-Ea-e]|[TtFf]|أ|ب|ج|د|هـ)\s*[).:：\-]\s*)/
+        /(?=(?:^|\s)\(?\s*(?:[A-Ha-h]|[TtFf]|أ|ب|ج|د|هـ|و)\s*[).:：\-]\s*)/
       );
 
       q.text = inlineParts.shift().trim();
@@ -175,7 +175,7 @@ if (stopParsing) {
         if (!p) continue;
 
         const om = p.match(
-          /^\(?\s*([A-Ea-e]|[TtFf]|أ|ب|ج|د|هـ)\s*[).:：\-]\s*(.*)$/
+          /^\(?\s*([A-Ha-h]|[TtFf]|أ|ب|ج|د|هـ|و)\s*[).:：\-]\s*(.*)$/
         );
 
         if (om) {
@@ -199,7 +199,7 @@ if (stopParsing) {
     
     // Support multiple choices on the same line (A-E and T/F)
     const parts = line.split(
-      /(?=(?:^|\s)\(?\s*(?:[A-Ea-e]|[TtFf]|أ|ب|ج|د|هـ)\s*[).:：\-]\s*)/
+      /(?=(?:^|\s)\(?\s*(?:[A-Ha-h]|[TtFf]|أ|ب|ج|د|هـ|و)\s*[).:：\-]\s*)/
     );
 
 
@@ -209,7 +209,7 @@ if (stopParsing) {
 
       
       const om = p.match(
-        /^\(?\s*([A-Ea-e]|[TtFf]|أ|ب|ج|د|هـ)\s*[).:：\-]\s*(.*)$/
+        /^\(?\s*([A-Ha-h]|[TtFf]|أ|ب|ج|د|هـ|و)\s*[).:：\-]\s*(.*)$/
       );
 
 
