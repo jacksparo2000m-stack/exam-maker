@@ -79,6 +79,7 @@ function parse(text) {
   let q = null;
   let lastOption = null;
   let inCode = false;
+let stopParsing = false;
 
   for (const raw of text.split(/\r?\n/)) {
     if (/^\s*```/.test(raw)) {
@@ -121,12 +122,17 @@ function parse(text) {
       continue;
     }
 
-    // Stop reading if an answer key or explanation begins
-    if (/^(answer\s*key|correct\s*answers?|explanations?|مفتاح الإجابة|الإجابات الصحيحة|شرح الإجابات)\s*[:：-]?/i.test(line)) {
-      q = null;
-      lastOption = null;
-      continue;
-    }
+    // Stop reading permanently after an answer key or explanations
+if (/^(answer\s*key|correct\s*answers?|explanations?|مفتاح الإجابة|الإجابات الصحيحة|شرح الإجابات)\s*[:：-]?/i.test(line)) {
+  stopParsing = true;
+  q = null;
+  lastOption = null;
+  continue;
+}
+
+if (stopParsing) {
+  continue;
+}
 
     // Detect numbered questions (English and Arabic digits)
     const qm = line.match(
