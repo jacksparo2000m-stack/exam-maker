@@ -233,7 +233,7 @@ if (stopParsing) {
 
     // Detect questions that allow multiple answers
   for (const x of out) {
-    x.multi = /select all that apply|choose all that apply|select all|choose all|حدد كل ما ينطبق/i.test(x.text);
+    x.multi = /select all that apply|choose all that apply|select all|choose all|حدد\s+كل\s+ما\s+ينطبق|اختر\s+كل\s+ما\s+ينطبق/i.test(x.text);
   }
   
   // Automatically create True/False choices when needed
