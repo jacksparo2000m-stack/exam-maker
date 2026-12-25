@@ -312,7 +312,6 @@ const short=()=>qs.map((q,i)=>{
   return q.num+(q.opts.length?'-':': ')+a;
 }).join('\n');
 const full=()=>qs.map((q,i)=>{
-  const a=(ans[i]||'').trim();
 
   if(q.multi){
     const chosen=selectedValues(i).map(k=>{
@@ -323,11 +322,13 @@ const full=()=>qs.map((q,i)=>{
     return `${q.num}. ${q.text}\nإجابتي: ${chosen||'لم أجب'}`;
   }
 
+  const a=(ans[i]||'').trim();
   const o=q.opts.find(o=>o.k===a);
 
   return `${q.num}. ${q.text}\nإجابتي: ${!a?'لم أجب':o?(o.k===o.t?o.t:o.k+') '+o.t):a}`;
+
 }).join('\n\n');
-async function copy(text){
+  async function copy(text){
   $('out').value=text;
   try{await navigator.clipboard.writeText(text);$('ok').textContent='اتنسخت ✓'}
   catch(e){$('out').select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}
