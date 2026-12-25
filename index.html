@@ -166,18 +166,22 @@ if (stopParsing) {
     // Ignore text before the first question
     if (!q) continue;
 
-    // Support multiple choices on the same line
+    
+    // Support multiple choices on the same line (A-E and T/F)
     const parts = line.split(
-      /(?=(?:^|\s)\(?\s*(?:[A-Ea-e]|أ|ب|ج|د|هـ)\s*[).:：\-]\s*)/
+      /(?=(?:^|\s)\(?\s*(?:[A-Ea-e]|[TtFf]|أ|ب|ج|د|هـ)\s*[).:：\-]\s*)/
     );
+
 
     for (const part of parts) {
       const p = part.trim();
       if (!p) continue;
 
+      
       const om = p.match(
-        /^\(?\s*([A-Ea-e]|أ|ب|ج|د|هـ)\s*[).:：\-]\s*(.*)$/
+        /^\(?\s*([A-Ea-e]|[TtFf]|أ|ب|ج|د|هـ)\s*[).:：\-]\s*(.*)$/
       );
+
 
       if (om) {
         const option = {
