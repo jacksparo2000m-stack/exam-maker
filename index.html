@@ -126,7 +126,7 @@ let stopParsing = false;
     }
 
     // Close the current question when a separator is found
-if (/^([-_*=]\s*){3,}$/.test(line)) {
+if (/^---$/.test(line)) {
   q = null;
   lastOption = null;
   continue;
