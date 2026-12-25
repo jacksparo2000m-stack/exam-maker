@@ -70,9 +70,17 @@ button.main{background:var(--pen);color:var(--on)}
 </main>
 <script>
 const $=id=>document.getElementById(id), KEY='exam-maker';
-let qs=[], ans={};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({src:$('src').value,ans}))}catch(e){}};
+let qs=[], ans={}, started=false;
 
+const save=()=>{
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      src:$('src').value,
+      ans,
+      started
+    }));
+  }catch(e){}
+};
 
 function parse(text) {
   const out = [];
@@ -250,7 +258,11 @@ async function copy(text){
 $('go').onclick=()=>{
   qs=parse($('src').value);
   if(!qs.length){$('err').textContent='مفيش أسئلة. اتأكد إن كل سؤال بيبدأ برقم زي 1. أو 1)';return}
-  $('err').textContent='';render();save();show('exam');
+  $('err').textContent='';
+  started=true;
+  render();
+  save();
+  show('exam');
 };
 $('src').oninput=()=>{ans={};save()};
 $('done').onclick=()=>{
@@ -265,9 +277,9 @@ let armed;
 $('fresh').onclick=e=>{
   const b=e.target;
   if(!armed){b.textContent='متأكد؟ دوس تاني';armed=setTimeout(()=>{armed=0;b.textContent='امتحان جديد'},3000);return}
-  clearTimeout(armed);armed=0;b.textContent='امتحان جديد';ans={};$('src').value='';save();show('start');
+  clearTimeout(armed);armed=0;b.textContent='امتحان جديد';ans={};started=false;$('src').value='';save();show('start');
 };
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s){$('src').value=s.src||'';ans=s.ans||{}}}catch(e){}
+try{   const s=JSON.parse(localStorage.getItem(KEY));   if(s){     $('src').value=s.src||'';     ans=s.ans||{};     started=!!s.started;      if(started){       qs=parse($('src').value);       if(qs.length){         render();         show('exam');       }else{         started=false;       }     }   } }catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
