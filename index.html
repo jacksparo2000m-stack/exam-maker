@@ -73,34 +73,134 @@ const $=id=>document.getElementById(id), KEY='exam-maker';
 let qs=[], ans={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({src:$('src').value,ans}))}catch(e){}};
 
-function parse(text){
-  const out=[];let q=null,closed=true,blank=false,code=false;
-  text=text.replace(/[\u200e\u200f]/g,'');
-  for(const raw of text.split(/\r?\n/)){
-    if(/^\s*```/.test(raw)){code=!code;continue}
-    if(code){if(q&&!closed)q.text+='\n'+raw;continue}
-    let line=raw.trim().replace(/^(#{1,6}|>)\s*/,'').replace(/^[-*•]\s+/,'').replace(/\*\*(.+?)\*\*/g,'$1').trim();
-    if(!line){blank=true;continue}
-    if(/^([-_*=]\s*){3,}$/.test(line)){closed=true;continue}
-    const n=line.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    const m=n.match(/^(?:Question|Q|السؤال|سؤال|س)?\s*(\d{1,3})\s*(?:[).:\-–]|-(?=\s))(?!\d)\s*(.*)$/i);
-    if(m){q={num:m[1],text:line.slice(line.length-m[2].length),opts:[]};out.push(q);closed=false;blank=false;continue}
-    if(!q||closed)continue;
-    const parts=/^\(?[Aaأ]\s*\)/.test(line)?line.split(/\s+(?=\(?[B-Hb-hبجد]\s*\))/):[line];
-    for(const p of parts){
-      const o=p.match(/^[(\[]?\s*([A-Ha-h]|هـ|[أابجدهو])\s*[).\-\]:]\s*(.+)$/);
-      if(o)q.opts.push({k:o[1].toUpperCase(),t:o[2]});
-      else if(!q.opts.length)q.text+=(q.text?'\n':'')+p;
-      else if(!blank)q.opts[q.opts.length-1].t+=' '+p;
-      else closed=true;
+
+function parse(text) {
+  const out = [];
+  let q = null;
+  let lastOption = null;
+  let inCode = false;
+
+  for (const raw of text.split(/\r?\n/)) {
+    if (/^\s*```/.test(raw)) {
+      inCode = !inCode;
+      continue;
     }
-    blank=false;
+
+    if (inCode) {
+      if (q) {
+        if (lastOption) {
+          lastOption.t += (lastOption.t ? "\n" : "") + raw;
+        } else {
+          q.text += (q.text ? "\n" : "") + raw;
+        }
+      }
+      continue;
+    }
+
+    let line = raw
+      .replace(/[\u200e\u200f]/g, "")
+      .trim()
+      .replace(/^(#{1,6}|>)\s*/, "")
+      .replace(/^[-*•]\s+/, "")
+      .replace(/\*\*(.+?)\*\*/g, "$1")
+      .trim();
+
+    if (!line) {
+      if (q) {
+        if (lastOption) {
+          lastOption.t += "\n";
+        } else if (q.text) {
+          q.text += "\n";
+        }
+      }
+      continue;
+    }
+
+    // Ignore separators
+    if (/^([-_*=]\s*){3,}$/.test(line)) {
+      continue;
+    }
+
+    // Stop reading if an answer key or explanation begins
+    if (/^(answer\s*key|correct\s*answers?|explanations?|مفتاح الإجابة|الإجابات الصحيحة|شرح الإجابات)\s*[:：-]?/i.test(line)) {
+      q = null;
+      lastOption = null;
+      continue;
+    }
+
+    // Detect numbered questions (English and Arabic digits)
+    const qm = line.match(
+      /^(?:(?:Question|Q|السؤال|سؤال)\s*)?([0-9٠-٩]{1,3})\s*(?:[).:：؛\-–—]|(?=\s)|$)\s*(.*)$/i
+    );
+
+    if (qm) {
+      const number = qm[1].replace(/[٠-٩]/g, d =>
+        "٠١٢٣٤٥٦٧٨٩".indexOf(d)
+      );
+
+      q = {
+        num: number,
+        text: qm[2].trim(),
+        opts: []
+      };
+
+      out.push(q);
+      lastOption = null;
+      continue;
+    }
+
+    // Ignore text before the first question
+    if (!q) continue;
+
+    // Support multiple choices on the same line
+    const parts = line.split(
+      /(?=(?:^|\s)\(?\s*(?:[A-Ea-e]|أ|ب|ج|د|هـ)\s*[).:：\-]\s*)/
+    );
+
+    for (const part of parts) {
+      const p = part.trim();
+      if (!p) continue;
+
+      const om = p.match(
+        /^\(?\s*([A-Ea-e]|أ|ب|ج|د|هـ)\s*[).:：\-]\s*(.*)$/
+      );
+
+      if (om) {
+        const option = {
+          k: om[1].toUpperCase(),
+          t: om[2].trim()
+        };
+
+        q.opts.push(option);
+        lastOption = option;
+      } else if (lastOption) {
+        // Continue the previous option across multiple lines
+        lastOption.t += (lastOption.t ? "\n" : "") + p;
+      } else {
+        // Continue the question text across multiple lines
+        q.text += (q.text ? "\n" : "") + p;
+      }
+    }
   }
-  for(const x of out)if(!x.opts.length){
-    if(/true\s*(or|\/)\s*false|\(\s*T\s*\/\s*F\s*\)/i.test(x.text))x.opts=[{k:'T',t:'True'},{k:'F',t:'False'}];
-    else if(/صح\s*(أو|ام|أم|\/)\s*(خطأ|خطا|غلط)|[✓√]\s*\)?\s*(أو|\/)/.test(x.text))x.opts=[{k:'صح',t:'صح'},{k:'خطأ',t:'خطأ'}];
+
+  // Automatically create True/False choices when needed
+  for (const x of out) {
+    if (!x.opts.length) {
+      if (/true\s*(or|\/)\s*false|\(\s*T\s*\/\s*F\s*\)/i.test(x.text)) {
+        x.opts = [
+          { k: "T", t: "True" },
+          { k: "F", t: "False" }
+        ];
+      } else if (/صح\s*(أو|ام|أم|\/)\s*(خطأ|خطا|غلط)/.test(x.text)) {
+        x.opts = [
+          { k: "صح", t: "صح" },
+          { k: "خطأ", t: "خطأ" }
+        ];
+      }
+    }
   }
-  return out.filter(x=>x.text||x.opts.length);
+
+  return out.filter(x => x.text || x.opts.length);
 }
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
