@@ -125,8 +125,8 @@ let stopParsing = false;
       continue;
     }
 
-    // Close the current question when a separator is found
-if (/^---$/.test(line)) {
+    // Close the current question when a Markdown separator is found
+if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(line)) {
   q = null;
   lastOption = null;
   continue;
