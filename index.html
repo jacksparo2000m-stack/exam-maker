@@ -263,7 +263,16 @@ if (
     }
   }
 
-  return out.filter(x => x.text || x.opts.length);
+  const questions = out.filter(x => x.text || x.opts.length);
+
+  // Give every option a unique internal ID
+  for (const question of questions) {
+    question.opts.forEach((option, index) => {
+      option.id = String(index);
+    });
+  }
+
+  return questions;
 }
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
