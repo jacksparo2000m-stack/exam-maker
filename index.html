@@ -276,7 +276,45 @@ if (
 }
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-const selectedValues = i => {   const value = ans[i];   if (Array.isArray(value)) return value;   return value ? [value] : []; };  const answered=()=>qs.filter((q,i)=>{   if(q.multi) return selectedValues(i).length>0;   return String(ans[i]||'').trim().length>0; }).length;
+const selectedValues = i => {
+  const value = ans[i];
+  if (Array.isArray(value)) return value;
+  return value ? [value] : [];
+};
+
+// Convert answers saved by the old letter-based system to unique option IDs
+function migrateAnswers() {
+  qs.forEach((q, i) => {
+    if (!q.opts.length || ans[i] == null) return;
+
+    const ids = q.opts.map(o => o.id);
+
+    if (q.multi) {
+      if (!Array.isArray(ans[i])) return;
+
+      const migrated = ans[i].flatMap(value => {
+        if (ids.includes(value)) return [value];
+
+        return q.opts
+          .filter(o => o.k === value)
+          .map(o => o.id);
+      });
+
+      ans[i] = [...new Set(migrated)];
+
+      if (!ans[i].length) delete ans[i];
+
+    } else {
+      const value = String(ans[i]);
+
+      if (ids.includes(value)) return;
+
+      const option = q.opts.find(o => o.k === value);
+
+      if (option) ans[i] = option.id;
+    }
+  });
+}  const answered=()=>qs.filter((q,i)=>{   if(q.multi) return selectedValues(i).length>0;   return String(ans[i]||'').trim().length>0; }).length;
 const tick=()=>$('count').textContent=`جاوبت ${answered()} من ${qs.length}`;
 function show(id){for(const s of ['start','exam','result'])$(s).hidden=s!==id;scrollTo(0,0)}
 
@@ -382,7 +420,12 @@ $('fresh').onclick=e=>{
   if(!armed){b.textContent='متأكد؟ دوس تاني';armed=setTimeout(()=>{armed=0;b.textContent='امتحان جديد'},3000);return}
   clearTimeout(armed);armed=0;b.textContent='امتحان جديد';ans={};started=false;$('src').value='';save();show('start');
 };
-try{   const s=JSON.parse(localStorage.getItem(KEY));   if(s){     $('src').value=s.src||'';     ans=s.ans||{};     started=!!s.started;      if(started){       qs=parse($('src').value);       if(qs.length){         render();         show('exam');       }else{         started=false;       }     }   } }catch(e){}
+try{   const s=JSON.parse(localStorage.getItem(KEY));   if(s){     $('src').value=s.src||'';     ans=s.ans||{};     started=!!s.started;      if(started){       qs=parse($('src').value);       if(qs.length){
+  migrateAnswers();
+  render();
+  save();
+  show('exam');
+}else{         started=false;       }     }   } }catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
