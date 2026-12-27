@@ -133,13 +133,12 @@ if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(line)) {
 }
 
     // Stop reading permanently after an answer key or explanations
-if (/^(answer\s*key|correct\s*answers?|explanations?|مفتاح الإجابة|الإجابات الصحيحة|شرح الإجابات)\s*[:：-]?/i.test(line)) {
+if (/^(answer\s*key|answers?|correct\s*answers?|explanations?|solutions?|مفتاح\s+الإجابة|نموذج\s+الإجابة|الإجابة(?:\s+الصحيحة|\s+النموذجية)?|الإجابات(?:\s+الصحيحة)?|الحلول?|التفسير|شرح\s+الإجابات)\s*[:：-]?/i.test(line)) {
   stopParsing = true;
   q = null;
   lastOption = null;
   continue;
 }
-
 if (stopParsing) {
   continue;
 }
