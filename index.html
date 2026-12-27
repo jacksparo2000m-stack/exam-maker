@@ -290,31 +290,31 @@ function render(){
         const b=el('button','opt');b.type='button';b.dir='auto';
         b.append(el('b','',o.k),el('span','',o.t));
                 b.setAttribute('aria-pressed',q.multi
-          ? selectedValues(i).includes(o.k)
-          : ans[i]===o.k);
+  ? selectedValues(i).includes(o.id)
+  : ans[i]===o.id);
 
         b.onclick=()=>{
-          if(q.multi){
-            const values=selectedValues(i);
-            ans[i]=values.includes(o.k)
-              ? values.filter(v=>v!==o.k)
-              : [...values,o.k];
+  if(q.multi){
+    const values=selectedValues(i);
+    ans[i]=values.includes(o.id)
+      ? values.filter(v=>v!==o.id)
+      : [...values,o.id];
 
-            if(!ans[i].length) delete ans[i];
-          }else{
-            ans[i]=ans[i]===o.k?'':o.k;
-          }
+    if(!ans[i].length) delete ans[i];
+  }else{
+    ans[i]=ans[i]===o.id?'':o.id;
+  }
 
-          btns.forEach((x,j)=>x.setAttribute(
-            'aria-pressed',
-            q.multi
-              ? selectedValues(i).includes(q.opts[j].k)
-              : ans[i]===q.opts[j].k
-          ));
+  btns.forEach((x,j)=>x.setAttribute(
+    'aria-pressed',
+    q.multi
+      ? selectedValues(i).includes(q.opts[j].id)
+      : ans[i]===q.opts[j].id
+  ));
 
-          tick();
-          save();
-        };
+  tick();
+  save();
+};
         return b});
       box.append(...btns);
     }else{
@@ -327,8 +327,10 @@ function render(){
 
 const short=()=>qs.map((q,i)=>{
   const a=q.multi
-    ? selectedValues(i).join(', ') || '—'
-    : (ans[i]||'').trim() || '—';
+    ? selectedValues(i)
+        .map(id=>q.opts.find(o=>o.id===id)?.k || id)
+        .join(', ') || '—'
+    : (q.opts.find(o=>o.id===ans[i])?.k || (ans[i]||'').trim()) || '—';
 
   return q.num+(q.opts.length?'-':': ')+a;
 }).join('\n');
@@ -336,7 +338,7 @@ const full=()=>qs.map((q,i)=>{
 
   if(q.multi){
     const chosen=selectedValues(i).map(k=>{
-      const o=q.opts.find(o=>o.k===k);
+      const o=q.opts.find(o=>o.id===k);
       return o ? o.k+') '+o.t : k;
     }).join(', ');
 
@@ -344,7 +346,7 @@ const full=()=>qs.map((q,i)=>{
   }
 
   const a=(ans[i]||'').trim();
-  const o=q.opts.find(o=>o.k===a);
+  const o=q.opts.find(o=>o.id===a);
 
   return `${q.num}. ${q.text}\nإجابتي: ${!a?'لم أجب':o?(o.k===o.t?o.t:o.k+') '+o.t):a}`;
 
