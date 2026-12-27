@@ -194,7 +194,17 @@ if (stopParsing) {
     }
 
     // Ignore text before the first question
-    if (!q) continue;
+if (!q) continue;
+
+// Ignore common closing instructions after the question options
+if (
+  q.opts.length &&
+  /^(?:(?:خد|خذ)\s+وقتك|(?:أرسل|ارسل)\s+(?:لي\s+)?(?:إجاباتك|اجاباتك|الإجابات|الاجابات)|(?:send|submit)\s+(?:me\s+)?(?:your\s+)?answers|take\s+your\s+time|good\s+luck)/i.test(line)
+) {
+  q = null;
+  lastOption = null;
+  continue;
+}
 
     
     // Support multiple choices on the same line (A-E and T/F)
