@@ -375,6 +375,18 @@ function migrateAnswers() {
 const tick=()=>$('count').textContent=`جاوبت ${answered()} من ${qs.length}`;
 function show(id){for(const s of ['start','exam','result'])$(s).hidden=s!==id;scrollTo(0,0)}
 
+function typesetMath() {
+  const target = $('list');
+
+  if (!window.MathJax || !window.MathJax.typesetPromise) return;
+
+  window.MathJax.typesetClear([target]);
+
+  window.MathJax.typesetPromise([target]).catch(() => {});
+}
+
+window.addEventListener('mathjax-ready', typesetMath);
+
 function render(){
   $('list').replaceChildren(...qs.map((q,i)=>{
     const box=el('div','q'),title=el('div','qt');
@@ -407,7 +419,9 @@ function render(){
       : ans[i]===q.opts[j].id
   ));
 
-  tick();
+    tick();
+  typesetMath();
+}
   save();
 };
         return b});
