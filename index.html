@@ -107,13 +107,23 @@ let stopParsing = false;
     }
 
     let line = raw
-      .replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u200b\ufeff]/g, "")
-      .trim()
-      .replace(/^(#{1,6}|>)\s*/, "")
-      .replace(/^[-*•]\s+/, "")
-      .replace(/\*\*(.+?)\*\*/g, "$1")
-      .trim();
-
+  .replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u200b\ufeff]/g, "")
+  // Decode numeric HTML entities such as &#91; and &#93;
+  .replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (match, hex, dec) => {
+    const code = hex ? parseInt(hex, 16) : Number(dec);
+    return code >= 0 && code <= 0x10FFFF
+      ? String.fromCodePoint(code)
+      : match;
+  })
+  // Restore escaped Markdown characters
+  .replace(/\\([\\`*_{}\[\]()#+\-.!|>])/g, "$1")
+  .trim()
+  .replace(/^(#{1,6}|>)\s*/, "")
+  .replace(/^[-*•]\s+/, "")
+  .replace(/\*\*(.+?)\*\*/g, "$1")
+  // Keep inline-code content but remove formatting marks
+  .replace(/`([^`]+)`/g, "$1")
+  .trim();
     if (!line) {
       if (q) {
         if (lastOption) {
