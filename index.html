@@ -10,6 +10,26 @@
 <meta name="theme-color" content="#2448d8">
 <meta name="claude:search" content="أداة تحوّل أسئلة تلزقها إلى امتحان تحله ثم تنسخ إجاباتك، بدون تصحيح. تدعم الاختيار من متعدد والصح والخطأ والأسئلة المقالية بشكل يشبه ورقة الإجابة. Exam and quiz maker.">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+
+<script
+  defer
+  src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"
+  onload="window.dispatchEvent(new Event('mathjax-ready'))">
+</script>
+
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#18213d;--soft:#5d6785;--line:#d6ddec;--pen:#2448d8;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111522;--card:#1a2033;--ink:#e8ecf8;--soft:#9ca6c4;--line:#313a55;--pen:#8aa2ff;--on:#101528;color-scheme:dark}}
