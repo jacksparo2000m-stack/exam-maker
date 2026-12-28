@@ -180,6 +180,10 @@ function splitOptionParts(line) {
   .replace(/`([^`]+)`/g, "$1")
   .trim();
     if (!line) {
+      if (numberedList) {
+        numberedList = false;
+      }
+
       if (q) {
         if (lastOption) {
           lastOption.t += "\n";
